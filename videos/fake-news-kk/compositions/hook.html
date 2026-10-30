@@ -1,0 +1,162 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4f1ea;
+    }
+    #hook-stage {
+      position: absolute;
+      left: 108px;
+      right: 108px;
+      top: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 56px;
+    }
+    #hook-kicker {
+      font-size: 38px;
+      font-weight: 700;
+      color: #ffc23d;
+      letter-spacing: 0.01em;
+    }
+    #hook-bubble {
+      width: 780px;
+      padding: 30px 36px 26px;
+      border-radius: 34px 34px 34px 8px;
+      background: #1d6b4c;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    #hook-fwd {
+      font-size: 28px;
+      font-weight: 600;
+      font-style: italic;
+      color: #b9e6cf;
+      margin-bottom: 14px;
+    }
+    #hook-msg {
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+    #hook-time {
+      margin-top: 14px;
+      text-align: right;
+      font-size: 28px;
+      color: #b9e6cf;
+    }
+    #hook-question {
+      font-size: 84px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    #hook-question .accent {
+      color: #ffc23d;
+    }
+    #hook-stop {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 1080px;
+      text-align: center;
+      font-size: 210px;
+      font-weight: 900;
+      color: #ff3b30;
+      letter-spacing: 0.02em;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="hook"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"hook-kicker","type":"string","label":"Тақырып","default":"Фейк жаңалықты 3 қадаммен тану"},{"id":"hook-msg","type":"string","label":"Хабарлама","default":"ШҰҒЫЛ! Ертеңнен бастап бәрі жабылады! Барлығына жіберіңіз!!!"},{"id":"hook-stop","type":"string","label":"Тоқта","default":"ТОҚТА!"}]'
+  >
+    <div id="hook-stage">
+      <div id="hook-kicker" data-var-text="hook-kicker">Фейк жаңалықты 3 қадаммен тану</div>
+      <div id="hook-bubble">
+        <div id="hook-fwd">↪ Бірнеше рет жіберілген</div>
+        <div id="hook-msg" data-var-text="hook-msg">
+          ШҰҒЫЛ! Ертеңнен бастап бәрі жабылады! Барлығына жіберіңіз!!!
+        </div>
+        <div id="hook-time">09:41</div>
+      </div>
+      <div id="hook-question">
+        <span class="w">WhatsApp-та</span> <span class="w">келген</span>
+        <span class="w">жаңалыққа</span> <span class="w accent">сенесің</span>
+        <span class="w accent">бе?</span>
+      </div>
+    </div>
+    <div id="hook-stop" data-var-text="hook-stop">ТОҚТА!</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // Frame 0 is the thumbnail: kicker, message and question are already on screen.
+      tl.fromTo(
+        "#hook-bubble",
+        { y: 0, scale: 1 },
+        { y: -6, scale: 1.015, duration: 0.5, ease: "power2.inOut" },
+        0.6,
+      );
+      tl.fromTo(
+        "#hook-question .accent",
+        { color: "#f4f1ea" },
+        { color: "#ffc23d", duration: 0.2, stagger: 0.08, ease: "power2.out" },
+        0.5,
+      );
+      // The stop stamp slams in; the message behind it dims.
+      tl.fromTo(
+        "#hook-stop",
+        { opacity: 0, scale: 1.9, rotation: -10, filter: "blur(10px)" },
+        {
+          opacity: 1,
+          scale: 1,
+          rotation: -6,
+          filter: "blur(0px)",
+          duration: 0.32,
+          ease: "power4.out",
+        },
+        1.85,
+      );
+      tl.fromTo(
+        "#hook-stage",
+        { opacity: 1 },
+        { opacity: 0.35, duration: 0.3, ease: "power2.out" },
+        1.9,
+      );
+      tl.fromTo(
+        "#hook-bubble",
+        { x: 0 },
+        { x: 14, duration: 0.05, yoyo: true, repeat: 5, ease: "none" },
+        1.95,
+      );
+      // Exit: blur out together.
+      tl.fromTo(
+        "#hook-stage, #hook-stop",
+        { filter: "blur(0px)" },
+        { filter: "blur(14px)", opacity: 0, duration: 0.22, ease: "power3.in" },
+        2.72,
+      );
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

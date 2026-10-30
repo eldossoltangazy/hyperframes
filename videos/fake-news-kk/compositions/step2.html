@@ -1,0 +1,258 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4f1ea;
+    }
+    #s2-stage {
+      position: absolute;
+      left: 108px;
+      right: 108px;
+      top: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+    #s2-label {
+      font-size: 44px;
+      font-weight: 900;
+      color: #ffc23d;
+      letter-spacing: 0.04em;
+    }
+    #s2-heading {
+      font-size: 104px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    #s2-search {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      height: 104px;
+      padding: 0 34px;
+      border-radius: 52px;
+      background: #f4f1ea;
+      color: #0d1220;
+      font-size: 38px;
+      font-weight: 700;
+    }
+    #s2-search svg {
+      flex: none;
+    }
+    #s2-query {
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(0 100% 0 0);
+    }
+    #s2-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .s2-row {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      height: 112px;
+      padding: 0 30px;
+      border-radius: 28px;
+      background: #182036;
+      border: 3px solid #2a3350;
+      font-size: 40px;
+      font-weight: 700;
+    }
+    .s2-row span {
+      flex: 1;
+    }
+    .s2-check {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 5px solid #3a4565;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s2-check svg {
+      opacity: 0;
+    }
+    #s2-body {
+      margin-top: 22px;
+      font-size: 50px;
+      font-weight: 600;
+      line-height: 1.28;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="step2"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"s2-body","type":"string","label":"Түсіндірме","default":"Ресми сайттар мен бірнеше белгілі БАҚ-тан тексер."}]'
+  >
+    <div id="s2-stage">
+      <div id="s2-label">2-ҚАДАМ</div>
+      <div id="s2-heading">
+        <span class="w">Басқа</span> <span class="w">жерде</span> <span class="w">бар</span>
+        <span class="w">ма?</span>
+      </div>
+      <div id="s2-search">
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="18" cy="18" r="13" fill="none" stroke="#0d1220" stroke-width="5" />
+          <line
+            x1="28"
+            y1="28"
+            x2="40"
+            y2="40"
+            stroke="#0d1220"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div id="s2-query">«дүкендер жабылады» жаңалық</div>
+      </div>
+      <div id="s2-list">
+        <div id="s2-row1" class="s2-row">
+          <span>Ресми сайт</span>
+          <div class="s2-check">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+              <path
+                d="M7 19 L15 27 L30 10"
+                fill="none"
+                stroke="#0d1220"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+        <div id="s2-row2" class="s2-row">
+          <span>Белгілі БАҚ №1</span>
+          <div class="s2-check">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+              <path
+                d="M7 19 L15 27 L30 10"
+                fill="none"
+                stroke="#0d1220"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+        <div id="s2-row3" class="s2-row">
+          <span>Белгілі БАҚ №2</span>
+          <div class="s2-check">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+              <path
+                d="M7 19 L15 27 L30 10"
+                fill="none"
+                stroke="#0d1220"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div id="s2-body" data-var-text="s2-body">
+        Ресми сайттар мен бірнеше белгілі БАҚ-тан тексер.
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(
+        "#s2-label",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        0.15,
+      );
+      // Heading words go from grey to ink.
+      tl.fromTo(
+        "#s2-heading .w",
+        { color: "#3a4565" },
+        { color: "#f4f1ea", duration: 0.12, stagger: 0.09, ease: "power2.out" },
+        0.4,
+      );
+      tl.fromTo(
+        "#s2-search",
+        { opacity: 0, scaleX: 0.2 },
+        { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" },
+        1.2,
+      );
+      // The query types itself out.
+      tl.fromTo(
+        "#s2-query",
+        { clipPath: "inset(0 100% 0 0)" },
+        { clipPath: "inset(0 0% 0 0)", duration: 1.3, ease: "steps(26)" },
+        1.7,
+      );
+      tl.fromTo(
+        ".s2-row",
+        { opacity: 0, y: 60 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.12, ease: "expo.out" },
+        3.2,
+      );
+      // Sources confirm one by one.
+      ["#s2-row1", "#s2-row2", "#s2-row3"].forEach(function (row, i) {
+        const at = 4.4 + i * 0.9;
+        tl.fromTo(
+          row + " .s2-check",
+          { backgroundColor: "rgba(43,213,118,0)", borderColor: "#3a4565", scale: 0.8 },
+          {
+            backgroundColor: "#2bd576",
+            borderColor: "#2bd576",
+            scale: 1,
+            duration: 0.3,
+            ease: "back.out(1.6)",
+          },
+          at,
+        );
+        tl.fromTo(
+          row + " .s2-check svg",
+          { opacity: 0 },
+          { opacity: 1, duration: 0.15 },
+          at + 0.08,
+        );
+        tl.fromTo(row, { borderColor: "#2a3350" }, { borderColor: "#2bd576", duration: 0.3 }, at);
+      });
+      tl.fromTo(
+        "#s2-body",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        7.4,
+      );
+      tl.fromTo(
+        "#s2-stage",
+        { filter: "blur(0px)" },
+        { opacity: 0, filter: "blur(12px)", duration: 0.22, ease: "power3.in" },
+        14.7,
+      );
+      window.__timelines["step2"] = tl;
+    })();
+  </script>
+</template>

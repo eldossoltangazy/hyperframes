@@ -1,0 +1,155 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4f1ea;
+    }
+    #out-stage {
+      position: absolute;
+      left: 108px;
+      right: 108px;
+      top: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+    #out-heading {
+      font-size: 124px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    #out-heading .accent {
+      color: #ffc23d;
+    }
+    #out-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 10px;
+    }
+    .out-chip {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 42px;
+      font-weight: 700;
+    }
+    .out-num {
+      width: 72px;
+      height: 72px;
+      flex: none;
+      border-radius: 50%;
+      background: #ffc23d;
+      color: #0d1220;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 900;
+    }
+    #out-share {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 34px 36px;
+      border-radius: 34px;
+      background: #2bd576;
+      color: #0d1220;
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    #out-arrow {
+      flex: none;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="outro"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"out-share","type":"string","label":"Шақыру","default":"Пайдалы болса, достарыңа жібер!"}]'
+  >
+    <div id="out-stage">
+      <div id="out-heading">
+        <span class="w">Таратпас</span> <span class="w">бұрын</span>
+        <span class="w accent">тексер.</span>
+      </div>
+      <div id="out-list">
+        <div class="out-chip">
+          <div class="out-num">1</div>
+          Кім жазды?
+        </div>
+        <div class="out-chip">
+          <div class="out-num">2</div>
+          Басқа жерде бар ма?
+        </div>
+        <div class="out-chip">
+          <div class="out-num">3</div>
+          Эмоцияға назар аудар
+        </div>
+      </div>
+      <div id="out-share" data-hold>
+        <svg id="out-arrow" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+          <path
+            d="M14 70 C 18 40, 36 28, 58 28 L58 14 L78 38 L58 62 L58 46 C 40 46, 26 52, 14 70 Z"
+            fill="#0d1220"
+          />
+        </svg>
+        <span id="out-share-text" data-var-text="out-share">Пайдалы болса, достарыңа жібер!</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(
+        "#out-heading .w",
+        { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.12, ease: "power4.out" },
+        0.25,
+      );
+      tl.fromTo(
+        ".out-chip",
+        { opacity: 0, x: -60 },
+        { opacity: 1, x: 0, duration: 0.5, stagger: 0.14, ease: "expo.out" },
+        2.4,
+      );
+      tl.fromTo(
+        "#out-share",
+        { opacity: 0, y: 80, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "expo.out" },
+        5.0,
+      );
+      // The arrow flicks forward once, like sending.
+      tl.fromTo(
+        "#out-arrow",
+        { x: -30, rotation: -12 },
+        { x: 0, rotation: 0, duration: 0.5, ease: "back.out(1.8)" },
+        5.4,
+      );
+      tl.to("#out-arrow", { x: 18, duration: 0.18, ease: "power2.out" }, 7.0);
+      tl.to("#out-arrow", { x: 0, duration: 0.3, ease: "power2.inOut" }, 7.18);
+      window.__timelines["outro"] = tl;
+    })();
+  </script>
+</template>
