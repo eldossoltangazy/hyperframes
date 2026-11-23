@@ -1,0 +1,115 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4efe6;
+    }
+    #s10-stage {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 220px;
+      text-align: center;
+    }
+    #s10-kicker {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: #c9a464;
+    }
+    #s10-fall {
+      margin-top: 40px;
+      font-size: 84px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    #s10-main {
+      margin-top: 36px;
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #d8d1c4;
+    }
+    #s10-rise {
+      margin-top: 26px;
+      font-size: 150px;
+      font-weight: 900;
+      line-height: 1;
+      color: #f2c46d;
+      text-shadow: 0 0 80px rgba(242, 176, 80, 0.6);
+    }
+    #s10-sign {
+      position: absolute;
+      left: 192px;
+      top: 120px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: #c9a464;
+    }
+  </style>
+  <div id="root" data-composition-id="s10" data-width="1920" data-height="1080">
+    <div id="s10-sign">МАРҒҰЛАН СЕЙСЕМБАЙ · 1966</div>
+    <div id="s10-stage">
+      <div id="s10-kicker">ОНЫҢ ӨМІРІ ҮЙРЕТЕДІ</div>
+      <div id="s10-fall">ҚҰЛАУ — СОҢЫ ЕМЕС.</div>
+      <div id="s10-main">ЕҢ БАСТЫСЫ —</div>
+      <div id="s10-rise" data-hold>ҚАЙТА ТҰРУ.</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(
+        "#s10-kicker",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        0.15,
+      );
+      tl.fromTo(
+        "#s10-fall",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        2.3,
+      );
+      tl.fromTo(
+        "#s10-main",
+        { color: "#3a3f52" },
+        { color: "#d8d1c4", duration: 0.15, ease: "power2.out" },
+        3.94,
+      );
+      tl.fromTo("#s10-main", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 3.94);
+      // The last line rises into place: the only upward move in the film.
+      tl.fromTo(
+        "#s10-rise",
+        { opacity: 0, y: 80, filter: "blur(12px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "expo.out" },
+        4.95,
+      );
+      tl.fromTo(
+        "#s10-sign",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.6, ease: "power2.out" },
+        4.3,
+      );
+      window.__timelines["s10"] = tl;
+    })();
+  </script>
+</template>

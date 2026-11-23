@@ -1,0 +1,83 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4efe6;
+    }
+    #s8-stage {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 300px;
+      text-align: center;
+    }
+    #s8-lost {
+      font-size: 72px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #b9b3aa;
+    }
+    #s8-not {
+      margin-top: 30px;
+      font-size: 130px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #f2c46d;
+      text-shadow: 0 0 70px rgba(242, 176, 80, 0.55);
+    }
+  </style>
+  <div id="root" data-composition-id="s8" data-width="1920" data-height="1080">
+    <div id="s8-stage">
+      <div id="s8-lost">БАНКТЕН АЙЫРЫЛДЫ.</div>
+      <div id="s8-not">БІРАҚ БЕРІЛМЕДІ.</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(
+        "#s8-lost",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        0.3,
+      );
+      tl.to("#s8-lost", { opacity: 0.4, duration: 0.3, ease: "power2.out" }, 1.5);
+      tl.fromTo(
+        "#s8-not",
+        { opacity: 0, scale: 1.25, filter: "blur(12px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" },
+        1.5,
+      );
+      tl.fromTo(
+        "#s8-stage",
+        { filter: "blur(0px)" },
+        {
+          opacity: 0,
+          filter: "blur(12px)",
+          duration: 0.2,
+          ease: "power3.in",
+          immediateRender: false,
+        },
+        2.4,
+      );
+      window.__timelines["s8"] = tl;
+    })();
+  </script>
+</template>

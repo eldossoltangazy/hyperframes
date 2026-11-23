@@ -1,0 +1,156 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4efe6;
+    }
+    #s1-stage {
+      position: absolute;
+      left: 192px;
+      top: 250px;
+    }
+    #s1-kicker {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: #c9a464;
+      margin-bottom: 26px;
+    }
+    #s1-name {
+      font-size: 150px;
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+    }
+    #s1-name .gold {
+      color: #f2c46d;
+      text-shadow: 0 0 60px rgba(242, 176, 80, 0.45);
+    }
+    #s1-path {
+      margin-top: 54px;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    #s1-arrow {
+      color: #f2c46d;
+    }
+    #s1-to {
+      color: #f2c46d;
+    }
+    #s1-ring {
+      position: absolute;
+      left: 1270px;
+      top: 230px;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      border: 3px solid rgba(242, 196, 109, 0.7);
+      box-shadow:
+        0 0 80px rgba(242, 176, 80, 0.35),
+        inset 0 0 80px rgba(242, 176, 80, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #s1-mono {
+      font-size: 170px;
+      font-weight: 900;
+      color: #f2c46d;
+      letter-spacing: -0.04em;
+      text-shadow: 0 0 50px rgba(242, 176, 80, 0.5);
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="s1"
+    data-width="1920"
+    data-height="1080"
+    data-composition-variables='[{"id":"s1-first","type":"string","label":"Аты","default":"МАРҒҰЛАН"},{"id":"s1-last","type":"string","label":"Тегі","default":"СЕЙСЕМБАЙ"}]'
+  >
+    <div id="s1-stage">
+      <div id="s1-kicker">ӨМІР ЖОЛЫ · 1 МИНУТТА</div>
+      <div id="s1-name">
+        <div id="s1-first" data-var-text="s1-first">МАРҒҰЛАН</div>
+        <div id="s1-last" class="gold" data-var-text="s1-last">СЕЙСЕМБАЙ</div>
+      </div>
+      <div id="s1-path">
+        <span id="s1-from">ҚОЙШЫДАН</span>
+        <span id="s1-arrow">→</span>
+        <span id="s1-to">ЕЛДІҢ ЫҚПАЛДЫ КӘСІПКЕРІНЕ</span>
+      </div>
+    </div>
+    <div id="s1-ring"><div id="s1-mono">МС</div></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // Frame 0 already carries the name: the hook and the thumbnail.
+      tl.fromTo(
+        "#s1-ring",
+        { scale: 0.9, rotation: -8 },
+        { scale: 1, rotation: 0, duration: 1.4, ease: "expo.out" },
+        0,
+      );
+      tl.fromTo(
+        "#s1-mono",
+        { opacity: 0, filter: "blur(10px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power4.out" },
+        0.2,
+      );
+      tl.fromTo(
+        "#s1-from",
+        { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out" },
+        1.4,
+      );
+      tl.fromTo(
+        "#s1-arrow",
+        { opacity: 0, x: -30 },
+        { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" },
+        2.3,
+      );
+      tl.fromTo(
+        "#s1-to",
+        { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        3.0,
+      );
+      // Exit: the whole card zooms toward the viewer and blurs away.
+      tl.fromTo(
+        "#s1-stage, #s1-ring",
+        { opacity: 1, scale: 1, filter: "blur(0px)" },
+        {
+          opacity: 0,
+          scale: 1.12,
+          filter: "blur(16px)",
+          duration: 0.35,
+          ease: "power3.in",
+          immediateRender: false,
+        },
+        5.6,
+      );
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

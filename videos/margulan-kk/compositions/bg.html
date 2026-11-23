@@ -1,0 +1,134 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(120% 90% at 50% 40%, #0f1730 0%, #070a14 65%);
+    }
+    .bg-tint {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    #bg-dawn {
+      background: radial-gradient(
+        90% 60% at 50% 100%,
+        rgba(255, 150, 70, 0.55) 0%,
+        rgba(120, 50, 40, 0.25) 45%,
+        rgba(0, 0, 0, 0) 75%
+      );
+    }
+    #bg-red {
+      background: radial-gradient(
+        100% 80% at 50% 50%,
+        rgba(140, 16, 22, 0.75) 0%,
+        rgba(40, 4, 8, 0.9) 70%
+      );
+    }
+    #bg-gold {
+      background: radial-gradient(
+        70% 70% at 70% 45%,
+        rgba(230, 170, 70, 0.32) 0%,
+        rgba(0, 0, 0, 0) 70%
+      );
+    }
+    #bg-hills {
+      position: absolute;
+      left: -60px;
+      right: -60px;
+      bottom: 0;
+      height: 460px;
+      opacity: 0;
+    }
+    #bg-dust {
+      position: absolute;
+      left: -100px;
+      top: -100px;
+      width: 2120px;
+      height: 1280px;
+    }
+    .bg-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #f3d9a4;
+    }
+    #bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        110% 100% at 50% 50%,
+        rgba(0, 0, 0, 0) 55%,
+        rgba(0, 0, 0, 0.6) 100%
+      );
+    }
+  </style>
+  <div id="root" data-composition-id="bg" data-width="1920" data-height="1080" data-layout-ignore>
+    <div id="bg-dawn" class="bg-tint"></div>
+    <svg id="bg-hills" viewBox="0 0 2040 460" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M0 300 C 260 210, 420 250, 640 190 C 860 130, 1040 230, 1280 200 C 1520 170, 1700 120, 2040 220 L 2040 460 L 0 460 Z"
+        fill="#141a2c"
+      />
+      <path
+        d="M0 370 C 300 300, 520 350, 820 300 C 1100 255, 1380 330, 1640 290 C 1820 262, 1940 300, 2040 310 L 2040 460 L 0 460 Z"
+        fill="#0b0f1c"
+      />
+    </svg>
+    <div id="bg-red" class="bg-tint"></div>
+    <div id="bg-gold" class="bg-tint"></div>
+    <div id="bg-dust"></div>
+    <div id="bg-vignette"></div>
+  </div>
+  <script>
+    (function () {
+      // Seeded dust field: same positions every render.
+      const dust = document.getElementById("bg-dust");
+      let seed = 1966;
+      const rand = function () {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < 90; i++) {
+        const d = document.createElement("div");
+        const size = 1.5 + rand() * 3.5;
+        d.className = "bg-dot";
+        d.style.width = size + "px";
+        d.style.height = size + "px";
+        d.style.left = rand() * 2120 + "px";
+        d.style.top = rand() * 1280 + "px";
+        d.style.opacity = (0.15 + rand() * 0.5).toFixed(2);
+        dust.appendChild(d);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      // The dust drifts at one constant speed for the whole film.
+      tl.fromTo("#bg-dust", { x: 0, y: 0 }, { x: -90, y: -60, duration: 63.5, ease: "none" }, 0);
+      // Steppe dawn behind birth and first work.
+      tl.fromTo("#bg-dawn", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.inOut" }, 6);
+      tl.fromTo(
+        "#bg-hills",
+        { opacity: 0, y: 60 },
+        { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" },
+        6,
+      );
+      tl.to("#bg-dawn", { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 15.5);
+      tl.to("#bg-hills", { opacity: 0, y: 60, duration: 0.8, ease: "power2.in" }, 15.5);
+      // Crisis floods the ground red, the comeback turns it gold.
+      tl.fromTo(
+        "#bg-red",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: "power2.inOut" },
+        37.5,
+      );
+      tl.to("#bg-red", { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 45.7);
+      tl.fromTo(
+        "#bg-gold",
+        { opacity: 0 },
+        { opacity: 1, duration: 1, ease: "power2.inOut" },
+        45.9,
+      );
+      window.__timelines["bg"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,169 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4efe6;
+    }
+    #s9-left {
+      position: absolute;
+      left: 192px;
+      top: 200px;
+      width: 820px;
+    }
+    #s9-kicker {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: #c9a464;
+    }
+    #s9-role {
+      margin-top: 14px;
+      font-size: 130px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    #s9-firm {
+      margin-top: 44px;
+      font-size: 56px;
+      font-weight: 900;
+      color: #f2c46d;
+      letter-spacing: 0.03em;
+    }
+    #s9-firm-role {
+      margin-top: 6px;
+      font-size: 32px;
+      font-weight: 700;
+      color: #d8d1c4;
+    }
+    #s9-right {
+      position: absolute;
+      left: 1120px;
+      top: 200px;
+      width: 620px;
+    }
+    #s9-forbes {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      color: #f4efe6;
+    }
+    #s9-forbes-line {
+      margin-top: 12px;
+      width: 120px;
+      height: 3px;
+      background: #c9a464;
+      transform-origin: left center;
+    }
+    #s9-top {
+      margin-top: 24px;
+      font-size: 150px;
+      font-weight: 900;
+      line-height: 1;
+      color: #f2c46d;
+      text-shadow: 0 0 80px rgba(242, 176, 80, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+    #s9-top-label {
+      margin-top: 10px;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    #s9-rank {
+      margin-top: 22px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #c9a464;
+    }
+  </style>
+  <div id="root" data-composition-id="s9" data-width="1920" data-height="1080">
+    <div id="s9-left">
+      <div id="s9-kicker">БҮГІН</div>
+      <div id="s9-role">ИНВЕСТОР</div>
+      <div id="s9-firm">ASADEL PARTNERS</div>
+      <div id="s9-firm-role">Басқарушы серіктес</div>
+    </div>
+    <div id="s9-right">
+      <div id="s9-forbes">FORBES KAZAKHSTAN</div>
+      <div id="s9-forbes-line"></div>
+      <div id="s9-top">ТОП-50</div>
+      <div id="s9-top-label">Елдің ең ықпалды<br />кәсіпкерлерінің қатарында</div>
+      <div id="s9-rank">2025 · №33</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s9-kicker", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.05);
+      tl.fromTo(
+        "#s9-role",
+        { opacity: 0, filter: "blur(10px)", y: 30 },
+        { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "expo.out" },
+        0.1,
+      );
+      tl.fromTo(
+        "#s9-firm",
+        { opacity: 0, x: -60 },
+        { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" },
+        1.6,
+      );
+      tl.fromTo("#s9-firm-role", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.0);
+      tl.fromTo(
+        "#s9-forbes",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        4.8,
+      );
+      tl.fromTo(
+        "#s9-forbes-line",
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.5, ease: "power3.out" },
+        4.9,
+      );
+      tl.fromTo(
+        "#s9-top",
+        { opacity: 0, scale: 1.2, filter: "blur(10px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "expo.out" },
+        5.4,
+      );
+      tl.fromTo("#s9-top-label", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 6.0);
+      tl.fromTo(
+        "#s9-rank",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" },
+        6.8,
+      );
+      tl.fromTo(
+        "#s9-left, #s9-right",
+        { filter: "blur(0px)" },
+        {
+          opacity: 0,
+          filter: "blur(12px)",
+          duration: 0.25,
+          ease: "power3.in",
+          immediateRender: false,
+        },
+        8.92,
+      );
+      window.__timelines["s9"] = tl;
+    })();
+  </script>
+</template>

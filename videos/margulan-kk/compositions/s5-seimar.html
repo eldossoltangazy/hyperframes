@@ -1,0 +1,157 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "Inter KZ";
+      src: url("assets/fonts/Inter-Black.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter KZ", sans-serif;
+      color: #f4efe6;
+    }
+    #s5-stage {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 190px;
+      text-align: center;
+    }
+    #s5-kicker {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: #c9a464;
+    }
+    #s5-name {
+      margin-top: 18px;
+      font-size: 200px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1;
+    }
+    #s5-name span {
+      display: inline-block;
+    }
+    #s5-export {
+      margin-top: 34px;
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #f2c46d;
+    }
+    #s5-wheat {
+      position: absolute;
+      left: 560px;
+      top: 640px;
+      width: 800px;
+      height: 240px;
+    }
+    .s5-stalk {
+      transform-origin: 50% 100%;
+    }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1920" data-height="1080">
+    <div id="s5-stage">
+      <div id="s5-kicker">1991 · АЛҒАШҚЫ КОМПАНИЯ</div>
+      <div id="s5-name">
+        <span>S</span><span>E</span><span>I</span><span>M</span><span>A</span><span>R</span>
+      </div>
+      <div id="s5-export">ҚАЗАҚ БИДАЙЫ → ШЕТЕЛГЕ</div>
+    </div>
+    <svg id="s5-wheat" viewBox="0 0 800 240" aria-hidden="true" data-layout-ignore>
+      <g fill="none" stroke="#e0b35e" stroke-width="5" stroke-linecap="round">
+        <g class="s5-stalk">
+          <path d="M100 240 C 100 170, 96 110, 88 60" />
+          <path
+            d="M88 60 l-14 -18 M90 80 l-16 -14 M93 100 l-16 -12 M88 60 l12 -20 M90 80 l14 -16 M93 100 l14 -14"
+          />
+        </g>
+        <g class="s5-stalk">
+          <path d="M220 240 C 222 160, 226 100, 236 40" />
+          <path
+            d="M236 40 l-14 -18 M233 62 l-16 -14 M230 84 l-16 -12 M236 40 l12 -20 M233 62 l14 -16 M230 84 l14 -14"
+          />
+        </g>
+        <g class="s5-stalk">
+          <path d="M340 240 C 338 170, 336 110, 330 50" />
+          <path
+            d="M330 50 l-14 -18 M331 72 l-16 -14 M333 94 l-16 -12 M330 50 l12 -20 M331 72 l14 -16 M333 94 l14 -14"
+          />
+        </g>
+        <g class="s5-stalk">
+          <path d="M460 240 C 462 160, 466 100, 474 30" />
+          <path
+            d="M474 30 l-14 -18 M472 52 l-16 -14 M469 74 l-16 -12 M474 30 l12 -20 M472 52 l14 -16 M469 74 l14 -14"
+          />
+        </g>
+        <g class="s5-stalk">
+          <path d="M580 240 C 578 170, 574 110, 566 60" />
+          <path
+            d="M566 60 l-14 -18 M568 82 l-16 -14 M571 104 l-16 -12 M566 60 l12 -20 M568 82 l14 -16 M571 104 l14 -14"
+          />
+        </g>
+        <g class="s5-stalk">
+          <path d="M700 240 C 702 170, 706 110, 712 56" />
+          <path
+            d="M712 56 l-14 -18 M710 78 l-16 -14 M707 100 l-16 -12 M712 56 l12 -20 M710 78 l14 -16 M707 100 l14 -14"
+          />
+        </g>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(
+        "#s5-kicker",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        0.05,
+      );
+      // The name arrives letter by letter.
+      tl.fromTo(
+        "#s5-name span",
+        { opacity: 0.2, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.1, ease: "power2.out" },
+        0.2,
+      );
+      tl.fromTo(
+        ".s5-stalk",
+        { scaleY: 0 },
+        { scaleY: 1, duration: 0.8, stagger: 0.08, ease: "expo.out" },
+        2.4,
+      );
+      tl.fromTo(
+        "#s5-export",
+        { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" },
+        2.5,
+      );
+      tl.fromTo(
+        "#s5-stage, #s5-wheat",
+        { filter: "blur(0px)" },
+        {
+          opacity: 0,
+          filter: "blur(12px)",
+          duration: 0.25,
+          ease: "power3.in",
+          immediateRender: false,
+        },
+        4.32,
+      );
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>
