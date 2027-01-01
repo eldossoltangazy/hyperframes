@@ -67,7 +67,7 @@ const S = {
     raceSel: "Трассаны таңда",
     dist: "км",
     err: "Ойын ашылмады",
-    src: "Карта деректері: © OpenStreetMap қатысушылары, Overture Maps, Microsoft (ODbL). Рельеф: Terrain Tiles. Спутник: Copernicus Sentinel.",
+    src: "Карта деректері: © OpenStreetMap қатысушылары, Overture Maps, Microsoft (ODbL). Рельеф: Terrain Tiles. Спутник: Copernicus Sentinel. Спорткар: «Car Concept», Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0 (ықшамдалды).",
   },
   ru: {
     tag: "Настоящий Алматы. Настоящие улицы.",
@@ -137,7 +137,7 @@ const S = {
     raceSel: "Выбери трассу",
     dist: "км",
     err: "Игра не запустилась",
-    src: "Данные карты: © участники OpenStreetMap, Overture Maps, Microsoft (ODbL). Рельеф: Terrain Tiles. Спутник: Copernicus Sentinel.",
+    src: "Данные карты: © участники OpenStreetMap, Overture Maps, Microsoft (ODbL). Рельеф: Terrain Tiles. Спутник: Copernicus Sentinel. Спорткар: «Car Concept», Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0 (упрощён).",
   },
 };
 export let lang = localStorage.getItem("lang") || "kk";

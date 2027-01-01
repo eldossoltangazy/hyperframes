@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { X0, Z0, CH, NC, CELL } from "./geo.js";
 import { U, groundMat, midMat, roadMat, concMat, facadeMat, patch } from "./materials.js";
 import { makeFlora } from "./flora.js";
-import { carLoGeo, wheelsGeo, carMat } from "./vehicles.js";
+import { carLoGeo, wheelsGeo, carMat, trimMaterial } from "./vehicles.js";
 
 const NAMES = {
   3: ["position", "normal"],
@@ -116,7 +116,7 @@ export class World {
     this.poolG = new THREE.PlaneGeometry(21, 21).rotateX(-Math.PI / 2).translate(2.6, 0.22, 0);
     this.poolM = new THREE.MeshBasicMaterial({
       map: new THREE.CanvasTexture(pool),
-      color: 0xffb060,
+      color: 0xffc98a,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
@@ -127,7 +127,7 @@ export class World {
     });
     this.carG = [carLoGeo("sedan"), wheelsGeo("sedan"), carLoGeo("hatch"), wheelsGeo("hatch")];
     this.carM = [carMat("sedan", { physical: false }), carMat("hatch", { physical: false })];
-    this.whM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+    this.whM = trimMaterial();
     this.ix = null;
     this.buildBackdrop();
     this.w = [0, 1].slice(0, q.workers).map(() => {
@@ -297,7 +297,7 @@ export class World {
         const o = inst(this.propG[t], this.propM, d.pr.m[t], true);
         if (o) (H.small ??= []).push(o);
       }
-      const pl = inst(this.poolG, this.poolM, d.pr.m[4], false);
+      const pl = inst(this.poolG, this.poolM, d.pr.m[8], false);
       if (pl) {
         pl.renderOrder = 5;
         H.pools = pl;
@@ -425,7 +425,7 @@ export class World {
   }
   lodTick(cam, night) {
     // detailed trees close by, impostors beyond
-    this.poolM.opacity = 0.42 * night;
+    this.poolM.opacity = 0.11 * night;
     const D = this.q.treeHi;
     for (const h of this.chunks.values())
       if (!h.lod && h.g.visible) {

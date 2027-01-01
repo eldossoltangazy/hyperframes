@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Vehicle, SPECS, carLoGeo, carGeo, wheelsGeo, carMat } from "./vehicles.js";
+import { Vehicle, SPECS, carLoGeo, carGeo, wheelsGeo, carMat, trimMaterial } from "./vehicles.js";
 const V = [13, 13, 13.5, 12.5, 11, 8, 7.5, 5];
 export const signalPhase = (t, ns) => {
   const p = (ns ? t : t + 18) % 36;
@@ -30,11 +30,7 @@ export class Traffic {
           carMat(k, { physical: false, kit }),
           this.n,
         ),
-        b = new THREE.InstancedMesh(
-          wheelsGeo(k),
-          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
-          this.n,
-        );
+        b = new THREE.InstancedMesh(wheelsGeo(k), trimMaterial(), this.n);
       a.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.n * 3), 3);
       for (const o of [a, b]) {
         o.frustumCulled = false;
@@ -137,13 +133,16 @@ export class Traffic {
   spawn(p, far) {
     const R = this.R;
     for (let t = 0; t < 8; t++) {
-      const a = Math.random() * 6.283,
-        d = far
-          ? 260 + Math.random() * (this.q.trafficR - 260)
-          : 50 + Math.random() * this.q.trafficR,
+      // half of the cars appear along the street the player is on
+      const along = p.h !== undefined && Math.random() < 0.5,
+        a = along
+          ? p.h + (Math.random() < 0.65 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.12
+          : Math.random() * 6.283,
+        R1 = this.q.trafficR * 0.75,
+        d = far ? 190 + Math.random() * (R1 - 190) : 40 + Math.random() * R1,
         r = this.net.nearest(
-          p.x + Math.cos(a) * d,
-          p.z + Math.sin(a) * d,
+          p.x + Math.sin(a) * d,
+          p.z + Math.cos(a) * d,
           90,
           (e) => R.cls[e] <= 6 && R.len[e] > 18,
         );
@@ -192,9 +191,9 @@ export class Traffic {
   update(dt, pl, night, lights) {
     this.time += dt;
     const R = this.R,
-      p = { x: pl.x, z: pl.z };
+      p = { x: pl.x, z: pl.z, h: pl.h };
     this.cars = this.cars.filter(
-      (c) => Math.hypot(c.x - p.x, c.z - p.z) < this.q.trafficR * 1.25 && !c.dead,
+      (c) => Math.hypot(c.x - p.x, c.z - p.z) < this.q.trafficR * 0.95 && !c.dead,
     );
     let add = this.cars.length < this.n * 0.5 ? 6 : 2;
     while (add-- && this.cars.length < this.n) {

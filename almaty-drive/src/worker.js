@@ -1,5 +1,5 @@
 import earcut from "earcut";
-import { X0, Z0, CH, NC, CELL, Terrain, Roads, hash, CLEAR } from "./geo.js";
+import { X0, Z0, CH, NC, CELL, Terrain, Roads, hash, CLEAR, WALK, KERB } from "./geo.js";
 let T, R, B, BO, PR, PO, cells;
 
 function init([d, r, b, p]) {
@@ -156,6 +156,50 @@ function roads(c, ox, oz, lod) {
   const L = [new Buf(3, 4, 3), new Buf(3, 4, 3), new Buf(3, 4, 3)],
     K = new Buf(3, 3); // under, minor, major, concrete
   const done = new Set();
+  // where the carriageways of this chunk are, 1 m cells with a margin
+  const RS = 528,
+    ras = lod ? null : new Uint8Array(RS * RS),
+    carriage = (x, z) => {
+      const i = Math.floor(x + 8),
+        j = Math.floor(z + 8);
+      return i >= 0 && j >= 0 && i < RS && j < RS && ras[j * RS + i];
+    };
+  if (!lod)
+    for (const cc of [c, c - 1, c + 1, c - NC, c + NC])
+      for (const e of cells[cc] || []) {
+        if (R.cls[e] > 8 && R.cls[e] !== 15) continue;
+        const r = R.w(e) / 2;
+        for (let k = R.st[e]; k < R.st[e + 1] - 1; k++) {
+          if (R.off[k] > 10) continue;
+          const ax = R.pt[2 * k] / 10 - ox + 8,
+            az = R.pt[2 * k + 1] / 10 - oz + 8,
+            bx = R.pt[2 * k + 2] / 10 - ox + 8,
+            bz = R.pt[2 * k + 3] / 10 - oz + 8;
+          if (
+            Math.max(ax, bx) < -r ||
+            Math.max(az, bz) < -r ||
+            Math.min(ax, bx) > RS + r ||
+            Math.min(az, bz) > RS + r
+          )
+            continue;
+          const m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5));
+          for (let q = 0; q <= m; q++) {
+            const x = ax + ((bx - ax) * q) / m,
+              z = az + ((bz - az) * q) / m;
+            for (
+              let j = Math.max(0, Math.ceil(z - r - 0.5));
+              j <= Math.min(RS - 1, z + r - 0.5);
+              j++
+            )
+              for (
+                let i = Math.max(0, Math.ceil(x - r - 0.5));
+                i <= Math.min(RS - 1, x + r - 0.5);
+                i++
+              )
+                if ((i + 0.5 - x) ** 2 + (j + 0.5 - z) ** 2 < r * r) ras[j * RS + i] = 1;
+          }
+        }
+      }
   for (const e of cells[c]) {
     const cl = R.cls[e],
       f = R.fl[e],
@@ -267,6 +311,91 @@ function roads(c, ox, oz, lod) {
         prev = row;
       }
     };
+    // kerb, lawn and pavement on both sides, interrupted wherever another carriageway crosses
+    const walk = (buf, k) => {
+      const at = (i, t, s, d) => {
+        const g = (j) => P[i][j] + (P[i + 1][j] - P[i][j]) * t,
+          h = hw + d;
+        return [
+          g(0) + (nx[i] + (nx[i + 1] - nx[i]) * t) * h * s,
+          g(1) + (nz[i] + (nz[i + 1] - nz[i]) * t) * h * s,
+          g(3),
+        ];
+      };
+      const faces = [];
+      if (k.kerb) faces.push([-0.1, 0, k.kerb + 0.02, 0, 9]);
+      faces.push(
+        [k.kerb, -0.06, k.kerb + 0.03, KERB, 8],
+        [k.kerb + 0.03, KERB, k.kerb + 0.2, KERB, 10],
+      );
+      if (k.lawn) faces.push([k.kerb + 0.2, KERB - 0.01, k.lawn, KERB - 0.01, 11]);
+      faces.push(
+        [k.lawn || k.kerb + 0.2, KERB - 0.01, k.out, KERB - 0.01, 7],
+        [k.out, KERB - 0.01, k.out + 0.35, -0.3, 11],
+      );
+      for (const s of [-1, 1]) {
+        let prev = null,
+          pw = 0;
+        for (let i = 0; i < n - 1; i++) {
+          const l = P[i + 1][3] - P[i][3],
+            m = Math.max(1, Math.ceil(l / 1.3)),
+            mine =
+              P[i][2] < 0.3 &&
+              P[i + 1][2] < 0.3 &&
+              cellOf((P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2) === c;
+          for (let q = i && prev ? 1 : 0; q <= m; q++) {
+            const t = q / m;
+            let free = 0;
+            if (mine)
+              for (let d = 0.9; d <= k.out + 0.3; d += 0.9) {
+                const [x, z] = at(i, t, s, d);
+                if (carriage(x - ox, z - oz)) break;
+                free = d;
+              }
+            // widths snap to a few steps so that long stretches share one quad
+            const w =
+              free < k.kerb + 0.9
+                ? 0
+                : free >= k.out - 0.4
+                  ? k.out
+                  : Math.max(k.kerb + 0.5, Math.floor(free) - 0.3);
+            const row = (w) =>
+              faces.map(([a, ya, b, yb, kd]) =>
+                [
+                  [a, ya],
+                  [b, yb],
+                ].map(([d, y]) => {
+                  const e = Math.min(d, w + (d > k.out ? 0.35 : 0)),
+                    [x, z, al] = at(i, t, s, e);
+                  return buf.v(
+                    [x - ox, T.y(x, z) + k.dy + y, z - oz],
+                    [(hw + e) * s, al, hw, kd],
+                    [99, 99, 0],
+                  );
+                }),
+              );
+            const end = q === m && (i === n - 2 || q === m);
+            if (w !== pw || end) {
+              if (prev && pw) {
+                const r = row(pw);
+                faces.forEach((_, j) => {
+                  const [a, b] = prev[j],
+                    [g, h] = r[j];
+                  if (s > 0) buf.q(a, b, h, g);
+                  else buf.q(b, a, g, h);
+                });
+                prev = w === pw ? r : w ? row(w) : null;
+              } else prev = w ? row(w) : null;
+              pw = w;
+            }
+          }
+          if (!mine) {
+            prev = null;
+            pw = 0;
+          }
+        }
+      }
+    };
     const disc = (buf, nd, dy, rad, kd) => {
       const key = nd + ":" + dy;
       if (done.has(key) || rad < 1.5) return;
@@ -315,7 +444,8 @@ function roads(c, ox, oz, lod) {
       };
       disc(L[lay], A, dy - 0.01, rad(A), plain);
       disc(L[lay], Z, dy - 0.01, rad(Z), plain);
-      if (cl <= 7 && !(f & 4) && kind !== 5) strip(L[0], hw + (cl <= 4 ? 2.6 : 1.5), 0.05, 7, hw);
+      const wk = kind !== 5 && WALK(cl, f);
+      if (wk) walk(L[0], wk);
     }
     // raised carriageways: retaining walls, decks, piers
     for (let i = 1; i < n; i++) {
@@ -586,7 +716,7 @@ function buildings(c, ox, oz, lod) {
 }
 
 function props(c, ox, oz) {
-  const M = [[], [], [], [], [], [], [], []],
+  const M = [[], [], [], [], [], [], [], [], []],
     circ = [],
     near = CLEAR.filter((k) => Math.hypot(ox + 256 - k[0], oz + 256 - k[1]) < 500);
   for (let i = PO[c]; i < PO[c + 1]; i++) {
@@ -602,8 +732,33 @@ function props(c, ox, oz) {
       cs = Math.cos(r),
       sn = Math.sin(r),
       sy = s * (t < 4 ? 0.9 + 0.25 * hash(i + 0.5) : 1),
-      up = t === 7 ? 0.12 : t < 4 ? -0.1 : 0.04;
+      up = t === 7 ? 0.11 : t < 4 ? 0 : 0.1;
     M[t].push(cs * s, 0, -sn * s, 0, 0, sy, 0, 0, sn * s, 0, cs * s, 0, x, y + up, z, 1);
+    if (t === 4) {
+      // the pool of light lies on the slope, the lamp post stays upright
+      const X = ox + x,
+        Z = oz + z,
+        sx = (T.y(X + 8, Z) - T.y(X - 8, Z)) / 16,
+        sz = (T.y(X, Z + 8) - T.y(X, Z - 8)) / 16;
+      M[8].push(
+        cs,
+        cs * sx - sn * sz,
+        -sn,
+        0,
+        0,
+        1,
+        0,
+        0,
+        sn,
+        sn * sx + cs * sz,
+        cs,
+        0,
+        x,
+        y + 0.12,
+        z,
+        1,
+      );
+    }
     if (t !== 3)
       circ.push(ox + x, oz + z, t < 3 ? 0.28 * s : t === 7 ? 1.15 : t === 6 ? 1.2 : 0.15, t, y);
   }

@@ -1,5 +1,5 @@
 // Main-thread view of the road graph: surface queries, routing, nearest street.
-import { X0, Z0, SIZE } from "./geo.js";
+import { X0, Z0, SIZE, WALK, KERB } from "./geo.js";
 const G = 64,
   N = SIZE / G,
   SPD = [25, 25, 19, 17, 14, 10, 9, 6, 4.5, 4];
@@ -50,7 +50,8 @@ export class Net {
     o.road = false;
     o.wall = false;
     o.off = 0;
-    let best = 1e9;
+    let best = 1e9,
+      walk = 0;
     const i = Math.floor((x - X0) / G),
       j = Math.floor((z - Z0) / G);
     if (i < 0 || j < 0 || i >= N || j >= N) return o;
@@ -69,6 +70,11 @@ export class Net {
         d = Math.hypot(x - px, z - pz),
         hw = R.wd[e] / 20;
       if (d > hw + 0.25) {
+        if (d < hw + 6.7 && R.off[k] < 3) {
+          const w = WALK(R.cls[e], R.fl[e]);
+          if (w && d < hw + w.out + 0.2)
+            walk = Math.max(walk, w.dy + KERB * Math.min(1, Math.max(0, (d - hw - w.kerb) / 0.25)));
+        }
         if (d - hw < best - 0 && best > 0 && d < 14 && R.cls[e] < 8) {
           if (d - hw < (o.nd ?? 1e9) || o.edge < 0) {
             o.nd = d - hw;
@@ -98,6 +104,8 @@ export class Net {
       }
     }
     if (o.road && !o.off) o.y = t + 0.13;
+    else if (walk && !o.off) o.y = t + walk;
+    o.walk = walk > 0 && !o.road;
     return o;
   }
   nearest(x, z, max = 400, ok = (e) => this.R.cls[e] <= 7) {

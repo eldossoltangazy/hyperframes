@@ -10,7 +10,8 @@ import { World, MaskTiles } from "./world.js";
 import { Landmarks, PLACES } from "./landmarks.js";
 import { Net } from "./net.js";
 import { Body } from "./physics.js";
-import { Vehicle } from "./vehicles.js";
+import { Vehicle, loadCar } from "./vehicles.js";
+import { People } from "./people.js";
 import { Traffic, Police } from "./traffic.js";
 import { Audio } from "./audio.js";
 import { UI } from "./ui.js";
@@ -29,6 +30,7 @@ const Q = {
     treeHi: 40,
     small: 260,
     traffic: 14,
+    people: 14,
     trafficR: 320,
     mid: 8,
     farDem: 4,
@@ -46,6 +48,7 @@ const Q = {
     treeHi: 60,
     small: 380,
     traffic: 24,
+    people: 26,
     trafficR: 400,
     mid: 4,
     farDem: 2,
@@ -62,7 +65,8 @@ const Q = {
     shadowR: 130,
     treeHi: 130,
     small: 600,
-    traffic: 44,
+    traffic: 60,
+    people: 60,
     trafficR: 520,
     mid: 2,
     farDem: 1,
@@ -79,7 +83,8 @@ const Q = {
     shadowR: 190,
     treeHi: 230,
     small: 900,
-    traffic: 70,
+    traffic: 90,
+    people: 90,
     trafficR: 650,
     mid: 2,
     farDem: 1,
@@ -130,6 +135,7 @@ async function boot() {
     tick(bin("buildings.bin")),
     tick(bin("props.bin")),
     fetch("worker.js").then((r) => r.blob()),
+    loadCar("car.glb").catch((e) => console.warn("car model", e)),
   ]);
   const renderer = new THREE.WebGLRenderer({
     canvas: $("#gl"),
@@ -223,7 +229,7 @@ async function boot() {
     t: 0,
   });
   const pl = (G.pl = new Body("sedan", net, world));
-  G.key = localStorage.getItem("veh") || "sedan";
+  G.key = localStorage.getItem("veh") || "sport";
   G.color = +(localStorage.getItem("col") || 0xa80f16);
   G.vehicle = (key = G.key, color = G.color, kit = G.mode === "taxi" ? 1 : 0) => {
     if (G.v) scene.remove(G.v.root);
@@ -280,6 +286,7 @@ async function boot() {
     };
   };
   G.cops = new Police(scene, net, world, Body);
+  G.people = new People(scene, net, q.people);
   G.modes = new Modes(G);
   ui.bind(G);
 
@@ -730,6 +737,7 @@ async function boot() {
         audio.thud(Math.min(1, hit / 16), 0.3, 300 + hit * 30);
       }
       G.copNear = c.near;
+      G.people.update(dt, pl, sky.night);
       G.modes.update(dt);
       audio.tick(dt, {
         key: pl.key,
@@ -755,6 +763,7 @@ async function boot() {
         if (G.traf) {
           G.traf.update(dt, pl, sky.night, G.lit);
         }
+        G.people.update(dt, pl, sky.night);
         pl.pose(G.v.root, G.v.body, dt);
       }
       G.v.animate(G.paused ? 0 : dt, {

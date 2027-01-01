@@ -27,19 +27,36 @@ const leafTex = (kind) => {
         }
     }
   } else
-    for (let i = 0; i < 900; i++) {
-      const a = rnd() * 6.283,
-        r = Math.pow(rnd(), 0.6) * n * 0.44,
-        x = n / 2 + Math.cos(a) * r,
-        y = n / 2 + Math.sin(a) * r;
-      g.save();
-      g.translate(x, y);
-      g.rotate(rnd() * 6.3);
-      g.fillStyle = `hsl(${(kind === 3 ? 76 : 84) + rnd() * 26},${24 + rnd() * 20}%,${19 + rnd() * 25}%)`;
+    // leaves grow along twigs, so the outline is ragged and light comes through
+    for (let b = 0; b < 15; b++) {
+      const a = (b / 15) * 6.283 + rnd() * 0.35,
+        len = n * (0.3 + rnd() * 0.19),
+        bend = (rnd() - 0.5) * 0.9,
+        at = (t) => [
+          n / 2 + Math.cos(a + bend * t) * len * t,
+          n / 2 + Math.sin(a + bend * t) * len * t,
+        ];
+      g.strokeStyle = "hsl(40,18%,20%)";
+      g.lineWidth = 2;
       g.beginPath();
-      g.ellipse(0, 0, 5 + rnd() * 4, 2.6 + rnd() * 2, 0, 0, 7);
-      g.fill();
-      g.restore();
+      g.moveTo(n / 2, n / 2);
+      g.lineTo(...at(0.5));
+      g.lineTo(...at(0.95));
+      g.stroke();
+      const shade = rnd() * 9;
+      for (let i = 0; i < 34; i++) {
+        const t = 0.12 + 0.9 * Math.pow(rnd(), 0.75),
+          [x, y] = at(t),
+          w = (1.15 - t) * 22 + 7;
+        g.save();
+        g.translate(x + (rnd() - 0.5) * w, y + (rnd() - 0.5) * w);
+        g.rotate(a + (rnd() - 0.5) * 2.6);
+        g.fillStyle = `hsl(${(kind === 3 ? 76 : 82) + rnd() * 24},${26 + rnd() * 20}%,${15 + shade + rnd() * 20}%)`;
+        g.beginPath();
+        g.ellipse(0, 0, 5.5 + rnd() * 4, 2.4 + rnd() * 1.8, 0, 0, 7);
+        g.fill();
+        g.restore();
+      }
     }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -76,9 +93,9 @@ function make(kind) {
     ];
   });
   if (kind === 0) {
-    for (let i = 0; i < 84; i++) {
+    for (let i = 0; i < 126; i++) {
       const L = lobes[i % 7],
-        y = 1 - 2 * ((Math.floor(i / 7) + 0.5) / 12),
+        y = 1 - 2 * ((Math.floor(i / 7) + 0.5) / 18),
         r = Math.sqrt(1 - y * y),
         a = i * 2.39996,
         d = [Math.cos(a) * r, y, Math.sin(a) * r],
@@ -126,7 +143,7 @@ function make(kind) {
       card(0.9, 2.4, [0, 15.6, 0], [0, 0, 1], 0),
     );
   } else {
-    const n = [54, 64, 16][kind === 3 ? 2 : kind],
+    const n = [54, 92, 20][kind === 3 ? 2 : kind],
       cy = [6.1, 9.3, 0.8][kind === 3 ? 2 : kind],
       rx = [3.1, 1.15, 0.9][kind === 3 ? 2 : kind],
       ry = [3.1, 7.6, 0.7][kind === 3 ? 2 : kind],
@@ -182,7 +199,18 @@ export function makeFlora(renderer) {
     "uniform float uTime; varying float vH; varying float vNY; float h_(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }";
   const tint =
     "diffuseColor.rgb *= mix(vec3(.78, .86, .7), vec3(1.25, 1.14, .9), vH); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .9, .95), uSnow * smoothstep(.2, .7, vNY) * .85);";
-  const trunkM = new THREE.MeshStandardMaterial({ color: 0x4b4035, roughness: 1 }),
+  // street trees are limewashed to about a metre, as everywhere in the city
+  const trunkM = patch(
+      new THREE.MeshStandardMaterial({ color: 0x4b4035, roughness: 1 }),
+      {
+        vs: "varying vec3 vT;",
+        vsMain: "vT = vec3(position.y, instanceMatrix[3].y, position.x + position.z);",
+        fs: "varying vec3 vT;",
+        color:
+          "diffuseColor.rgb *= .75 + .5 * texture2D(tNoise, vec2(vT.z * .9, vT.x * .12)).r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .71, .67), step(vT.x, 1.05) * step(vT.y, 1150.));",
+      },
+      "trunk",
+    ),
     out = [],
     cam = new THREE.OrthographicCamera(-1, 1, 1, 0, 0.1, 100),
     sc = new THREE.Scene();
@@ -200,7 +228,13 @@ export function makeFlora(renderer) {
           side: THREE.DoubleSide,
           roughness: 0.85,
         }),
-        { vs, vsMain: sway, fs: "varying float vH; varying float vNY;", color: tint },
+        {
+          vs,
+          vsMain: sway,
+          fs: "varying float vH; varying float vNY;",
+          color: tint,
+          lit: "reflectedLight.directSpecular = vec3(0.); reflectedLight.indirectSpecular *= .25;",
+        },
         "leaf",
       );
     leafM.shadowSide = THREE.DoubleSide;
@@ -263,6 +297,7 @@ export function makeFlora(renderer) {
         vsMain: sway.replace(".02;", ".0;"),
         fs: "varying float vH; varying float vNY;",
         color: tint,
+        lit: "reflectedLight.directSpecular = vec3(0.); reflectedLight.indirectSpecular *= .25;",
       },
       "imp",
     );

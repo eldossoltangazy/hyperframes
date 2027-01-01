@@ -12,6 +12,7 @@ export const U = {
   tGrass: { value: null },
   tAsph: { value: null },
   tPave: { value: null },
+  tSign: { value: null },
   tNear: { value: null },
   tFar: { value: null },
 };
@@ -34,7 +35,17 @@ float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); 
 `;
 export function patch(
   mat,
-  { vs = "", vsMain = "", fs = "", color = "", rough = "", emis = "", normal = "", uniforms = {} },
+  {
+    vs = "",
+    vsMain = "",
+    fs = "",
+    color = "",
+    rough = "",
+    emis = "",
+    normal = "",
+    lit = "",
+    uniforms = {},
+  },
   key,
 ) {
   mat.onBeforeCompile = (s) => {
@@ -45,14 +56,15 @@ export function patch(
     s.fragmentShader = s.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform float uTime,uNight,uWet,uSnow; uniform vec4 uRect; uniform vec3 uCam; uniform sampler2D tNoise,tGrass,tAsph,tPave,tNear,tFar;\n" +
+        "#include <common>\nuniform float uTime,uNight,uWet,uSnow; uniform vec4 uRect; uniform vec3 uCam; uniform sampler2D tNoise,tGrass,tAsph,tPave,tSign,tNear,tFar;\n" +
           NOISE +
           fs,
       )
       .replace("#include <color_fragment>", "#include <color_fragment>\n" + color)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n" + rough)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + normal)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + emis);
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + emis)
+      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + lit);
   };
   mat.customProgramCacheKey = () => key;
   return mat;
@@ -143,30 +155,65 @@ export function makeTextures() {
       g.stroke();
     }
   });
+  U.tSign.value = signs();
   U.tAsph.value = canvasTex(512, (g, n) => {
     speckle(g, n, "#54565a", 30000, 0.16, 1.1);
     speckle2(g, n);
   });
   U.tPave.value = canvasTex(512, (g, n) => {
-    speckle(g, n, "#8d8a84", 12000, 0.1, 1.3);
-    const k = 8,
-      s = n / k;
+    speckle(g, n, "#8f837b", 12000, 0.1, 1.3);
+    const k = 20,
+      h = n / k;
     for (let j = 0; j < k; j++)
-      for (let i = 0; i < k; i++) {
-        g.fillStyle = `rgba(${rnd() > 0.5 ? "255,250,240" : "30,30,40"},${rnd() * 0.1})`;
-        g.fillRect(i * s, j * s, s, s);
+      for (let i = -1; i < k / 2; i++) {
+        const x = (i + (j % 2) / 2) * h * 2,
+          y = j * h,
+          v = rnd();
+        g.fillStyle =
+          v < 0.45
+            ? `rgba(150,92,78,${0.16 + rnd() * 0.3})`
+            : `rgba(${v > 0.75 ? "235,228,215" : "60,58,60"},${rnd() * 0.2})`;
+        for (const dx of i < 0 || i >= k / 2 - 1 ? [0, n] : [0]) {
+          g.fillRect(x + dx + 1, y + 1, 2 * h - 2, h - 2);
+          g.strokeStyle = "rgba(38,34,32,.5)";
+          g.lineWidth = 1.6;
+          g.strokeRect(x + dx, y, 2 * h, h);
+        }
       }
-    g.strokeStyle = "rgba(40,38,36,.55)";
-    g.lineWidth = 2;
-    for (let i = 0; i <= k; i++) {
-      g.beginPath();
-      g.moveTo(i * s, 0);
-      g.lineTo(i * s, n);
-      g.moveTo(0, i * s);
-      g.lineTo(n, i * s);
-      g.stroke();
-    }
   });
+}
+// generic shop signs in Kazakh and Russian: 2 columns, 12 rows
+function signs() {
+  const W =
+      "ДҮКЕН|АЗЫҚ-ТҮЛІК|ДӘРІХАНА|ШАШТАРАЗ|ГҮЛДЕР|КОФЕХАНА|АСХАНА|НАУБАЙХАНА|КИІМ|СҰЛУЛЫҚ САЛОНЫ|КІТАП ӘЛЕМІ|НОТАРИУС|ПРОДУКТЫ|АПТЕКА 24|СТОМАТОЛОГИЯ|ЦВЕТЫ|ОБМЕН ВАЛЮТ|ДОНЕР|ШАЙХАНА|АВТОБӨЛШЕК|ОПТИКА|ТІС ДӘРІГЕРІ|САЛОН КРАСОТЫ|КОФЕ".split(
+        "|",
+      ),
+    C =
+      "#14502f,#8a1216,#0d6b3c,#1c1d22,#7a2760,#3a2317,#a8450f,#b3701a,#1f2f58,#9c2f5c,#274a6b,#33363c".split(
+        ",",
+      );
+  const c = document.createElement("canvas");
+  c.width = c.height = 1024;
+  const g = c.getContext("2d"),
+    h = 1024 / 12;
+  W.forEach((t, i) => {
+    const x = (i % 2) * 512,
+      y = Math.floor(i / 2) * h;
+    g.fillStyle = C[(i * 5) % 12];
+    g.fillRect(x, y, 512, h);
+    g.strokeStyle = "rgba(255,255,255,.35)";
+    g.lineWidth = 3;
+    g.strokeRect(x + 5, y + 5, 502, h - 10);
+    g.fillStyle = i % 5 === 2 ? "#ffe9a8" : "#fff";
+    g.font = `bold ${h * 0.56}px Arial, sans-serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(t, x + 256, y + h * 0.53, 460);
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
 }
 function speckle2(g, n) {
   g.strokeStyle = "rgba(25,25,28,.5)";
@@ -206,7 +253,7 @@ export function groundMat(mask) {
       float e = (n2.r - .5) * .35;
       float gr = smoothstep(.3, .58, k.r + e), pv = smoothstep(.35, .6, k.b + e * .5), wa = smoothstep(.42, .6, k.g);
       vec3 sat = satNear(w);
-      vec3 grass = mix(texture2D(tGrass, w / 4.5).rgb, texture2D(tGrass, w.yx / 13.).rgb, .45) * mix(vec3(.72, .8, .62), vec3(1.28, 1.16, .9), n1.g) ;
+      vec3 grass = mix(texture2D(tGrass, w / 4.5).rgb, texture2D(tGrass, w.yx / 13.).rgb, .45) * mix(vec3(.6, .68, .5), vec3(1.02, .95, .72), n1.g) ;
       vec3 dirt = mix(vec3(.19, .155, .115), vec3(.3, .255, .195), n2.g) * (.75 + .5 * n3.r);
       vec3 pave = texture2D(tPave, w / 4.8).rgb * (.72 + .4 * n1.r), asp = texture2D(tAsph, w / 5.).rgb * (.75 + .4 * n2.b);
       vec3 c = mix(dirt, grass, gr); c = mix(c, mix(pave, asp, smoothstep(.5, .56, n1.b)), pv);
@@ -275,7 +322,11 @@ export function roadMat(layer) {
       if (kd > 3.5 && kd < 4.5) c = texture2D(tPave, w / 3.6).rgb * (.8 + .35 * n1.r);
       if (kd > 4.5 && kd < 5.5) { c = mix(vec3(.25, .205, .15), vec3(.4, .345, .27), n2.r) * (.7 + .6 * n1.g); }
       if (kd > 5.5 && kd < 6.5) { c = vec3(.17, .155, .14) * (.6 + .9 * texture2D(tNoise, w / 1.3).r); c = mix(c, vec3(.3, .29, .27), step(mod(s, .7), .28) * step(abs(x), 1.3)); c = mix(c, vec3(.42, .36, .32), step(abs(abs(x) - .76), .045)); }
-      if (kd > 6.5) { float ax = abs(x); c = texture2D(tPave, w / 3.6).rgb * (.82 + .35 * n1.r); float curb = step(ax, hw + .24); c = mix(c, vec3(.62, .61, .58) * (.85 + .3 * n2.r), curb); c *= 1. - .35 * step(mod(s, 2.), .03) * curb; if (hw > 4. ) c = mix(c, texture2D(tGrass, w / 4.5).rgb * .9, step(hw + .24, ax) * step(ax, hw + .95)); }
+      if (kd > 6.5 && kd < 7.5) c = pow(texture2D(tPave, w / 2.4).rgb, vec3(1.1)) * (.78 + .35 * n1.r);
+      if (kd > 7.5 && kd < 8.5) c = vec3(.3, .295, .285) * (.8 + .4 * n2.r) * (1. - .5 * step(mod(s, 1.), .02));
+      if (kd > 8.5 && kd < 9.5) c *= .93;
+      if (kd > 9.5 && kd < 10.5) c = vec3(.5, .49, .47) * (.8 + .35 * n2.r) * (1. - .45 * step(mod(s, 1.), .02));
+      if (kd > 10.5) c = mix(texture2D(tGrass, w / 3.1).rgb, texture2D(tGrass, w.yx / 8.).rgb, .4) * mix(vec3(.62, .7, .52), vec3(.98, .92, .7), n1.g);
       paint *= .55 + .45 * smoothstep(.25, .5, n2.a); c = mix(c, pc, paint);
       float sn = uSnow * smoothstep(.35, .65, n2.r + (kd > 3.5 ? .45 : .1 * n1.g + .22 * smoothstep(.5, 1., abs(lx) / lw * 2.))); c = mix(c, vec3(.82, .86, .92), sn * .92);
       rWet = uWet * (1. - sn); rPaint = paint; diffuseColor.rgb = c * mix(1., .55, rWet);
@@ -340,7 +391,7 @@ export function facadeMat() {
         else { wh = vec2(.72, 1.1); wc.y = 1.85; c = mix(c, vec3(.88), bx(p, wc, wh + .18, f) * .7); c *= 1. - .25 * (1. - smoothstep(0., .1 + f.y, abs(p.y - .1))); }
         float shop = 0.;
         if (ground > .5 && ((st > .5 && st < 3.5 && fract(sd * 29.3) > .5 && L > 12.) || (st > 5.5 && st < 6.5) || (st > 3.5 && st < 4.5))) {
-          shop = 1.; wh = vec2(bw * .46, 1.15); wc.y = 1.3; float sg = bx(p, vec2(bw * .5, 2.78), vec2(bw * .44, .24), f) * step(.35, r1); vec3 sc = .5 + .5 * cos(6.283 * (r2 + vec3(0., .33, .67))); c = mix(c, vec3(.2), .35); c = mix(c, sc * .6 + .1, sg); bE += sc * sg * uNight * 1.5; }
+          shop = 1.; wh = vec2(bw * .46, 1.15); wc.y = 1.3; float sg = bx(p, vec2(bw * .5, 2.78), vec2(bw * .44, .24), f) * step(.35, r1); vec2 su = vec2(1. - (p.x - bw * .06) / (bw * .88), (p.y - 2.54) / .48); float sn_ = floor(r2 * 23.99); vec3 sc = textureGrad(tSign, vec2((mod(sn_, 2.) + clamp(su.x, .01, .99)) * .5, 1. - (floor(sn_ / 2.) + 1. - clamp(su.y, .02, .98)) / 12.), vec2(dFdx(vF.x), dFdx(vF.y)) * .16, vec2(dFdy(vF.x), dFdy(vF.y)) * .16).rgb; c = mix(c, vec3(.2), .35); c = mix(c, sqrt(sc) * .95, sg); bE += sc * sg * uNight * 1.3; }
         win = bx(p, wc, wh, f) * ok; frame = (bx(p, wc, wh + .09, f) - win) * ok;
         c = mix(c, vec3(.85), frame * (st < 3.5 ? .55 : .2));
         float mull = st > 3.5 && st < 4.5 ? 0. : 1. - smoothstep(.02, .03 + f.x, abs(p.x - wc.x + wh.x * .25)); win *= 1. - mull * .9; c = mix(c, vec3(.82), mull * bx(p, wc, wh, f) * ok * .8);

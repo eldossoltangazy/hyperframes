@@ -104,6 +104,16 @@ export class Roads {
     return [k, w];
   }
 }
+// pavement beside a carriageway: where the kerb starts, where the lawn ends, outer edge (metres from the carriageway edge)
+export const WALK = (cls, fl) =>
+  cls > 7 || cls < 2 || fl & 12
+    ? null
+    : cls <= 3
+      ? { kerb: 0, lawn: 3.9, out: 6.4, dy: 0.15 }
+      : cls === 4
+        ? { kerb: 0, lawn: 3.5, out: 5.3, dy: 0.15 }
+        : { kerb: 1.95, lawn: 0, out: 3.9, dy: 0.11 };
+export const KERB = 0.13;
 // ground kept clear of random trees around hand-made landmarks: x, z, radius
 export const CLEAR = [
   [43.15754, 77.059, 98],

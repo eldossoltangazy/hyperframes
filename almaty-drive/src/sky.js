@@ -12,7 +12,7 @@ export class Sky {
     this.scene = scene;
     this.hour = 17.4;
     this.weather = "clear";
-    this.w = { cloud: 0.35, wet: 0, snow: 0, fog: 1 };
+    this.w = { cloud: 0.46, wet: 0, snow: 0, fog: 1 };
     this.envAt = -99;
     this.u = {
       uSun: FOG.uSunDir,
@@ -87,7 +87,7 @@ export class Sky {
   update(dt, focus, speed) {
     this.hour = (this.hour + (dt * speed) / 60 + 24) % 24;
     const T = {
-        clear: [0.34, 0, 0, 1],
+        clear: [0.46, 0, 0, 1],
         cloudy: [0.72, 0, 0, 1.8],
         rain: [0.95, 1, 0, 6],
         snow: [0.95, 0, 1, 9],

@@ -51,8 +51,8 @@ for c,f,w,p,o in E:
             st={2:10,3:9,4:9,5:17,6:14,7:16}[c]; x,z,h=along(p,st,w/2+(3.2 if c<=4 else 2.2),sd)
             if len(x): x=x+rng.normal(0,.4,len(x)); z=z+rng.normal(0,.4,len(x)); keep=rng.random(len(x))<(.85 if c<=4 else .6); hi=dem(x,z); tt=np.where(rng.random(len(x))<.16,1,0); tt=np.where(hi>1450,2,tt); add(tt[keep],x[keep],z[keep])
         if c<=4 and (sd==1 or c<=3): x,z,h=along(p,36,w/2+1.0,sd,18); add(4,x,z,ang(h+(0 if sd==1 else np.pi)))
-        if c in(6,7,4): 
-            x,z,h=along(p,7.5,w/2+.95,sd,13); k=(rng.random(len(x))<(.13 if c!=4 else .08))
+        if c in(6,7): 
+            x,z,h=along(p,7.5,w/2+.95,sd,13); k=(rng.random(len(x))<.13)
             if len(x)>3: k[-2:]=False; 
             add(7,x[k],z[k],ang(h[k]+(0 if sd==1 else np.pi)))
 c=LA["class"].to_pylist()
