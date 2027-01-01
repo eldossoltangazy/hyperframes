@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/data/
+.cache/
+release/
+android/out/
+__pycache__/

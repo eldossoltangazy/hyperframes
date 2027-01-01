@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Almaty Drive</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <div id="street"></div>
+  <div id="obj" hidden><span id="obja"></span><b id="objb"></b><div id="objp"><i></i></div></div>
+  <div id="tl"><canvas id="mini"></canvas><div id="clk"></div><div id="cash"></div></div>
+  <div id="tr2"><button id="bmap" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13m6-10.5v13"/></svg></button><button id="bpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="gauge"><svg viewBox="0 0 120 120"><path d="M25 95A49.5 49.5 0 1 1 95 95" class="bg"/><path d="M25 95A49.5 49.5 0 1 1 95 95" id="arc"/></svg><div><b id="spd">0</b><span id="unit"></span></div></div>
+  <div id="pad"><div id="ts"><i></i></div><button id="tc"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3Zm9 8a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/></svg></button><button id="tr"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button><button id="tn"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l6 5V5L8 10Zm13-1.5a5 5 0 0 1 0 7"/></svg></button><button id="td"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button id="th"><b>P</b><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button id="tb"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h12M6 16h12"/></svg></button><button id="tg"><svg viewBox="0 0 24 24"><path d="m6 13 6-7 6 7M6 19l6-7 6 7"/></svg></button></div>
+</div>
+<div id="big"></div><div id="toast"></div>
+<section id="menu" hidden></section>
+<section id="mapv" hidden><canvas id="mapc"></canvas><aside><div class="hd"><h2 id="mapt"></h2><button class="x" id="mapx" aria-label="×">×</button></div><p id="maph"></p><div id="mapa"></div><div id="mapl"></div></aside></section>
+<div id="load"><div><h1>Almaty Drive</h1><p id="tag"></p><div id="bar"><i></i></div><p id="loadmsg"></p></div></div>
+<script src="main.js"></script>
+</body>
+</html>

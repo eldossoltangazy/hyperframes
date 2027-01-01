@@ -1,0 +1,19 @@
+{
+  "name": "almaty-drive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D driving game on the real map of Almaty (offline app for Android and desktop)",
+  "type": "module",
+  "scripts": {
+    "data": "sh pipeline/run.sh",
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "apk": "sh android/build.sh",
+    "win": "sh electron/build.sh"
+  },
+  "devDependencies": {
+    "earcut": "3.0.1",
+    "esbuild": "0.25.0",
+    "three": "0.180.0"
+  }
+}
