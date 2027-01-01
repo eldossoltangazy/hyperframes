@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/data/
+public/car.glb
+.cache/
+release/
+android/out/
+__pycache__/
